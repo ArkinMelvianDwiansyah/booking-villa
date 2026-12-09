@@ -129,4 +129,65 @@ class OperationalMetricsAndLogsTest extends TestCase
         $this->assertCount(2, $pavilion->photos);
         Storage::disk('public')->assertExists($pavilion->photos->first()->path);
     }
+
+    public function test_admin_calendar_multi_day_block_and_price_override_apply_to_full_range(): void
+    {
+        $owner = User::query()->where('role', UserRole::Owner)->firstOrFail();
+        $this->seed(FullCatalogSeeder::class);
+        $villa = Villa::query()->where('kode_prefix', 'SVN')->firstOrFail();
+
+        $month = now('Asia/Jakarta')->addMonth()->format('Y-m');
+        $blockStart = "{$month}-10";
+        $blockEnd = "{$month}-15";
+        $ovStart = "{$month}-20";
+        $ovEnd = "{$month}-23";
+
+        // 1. Simpan blok rentang 10–15 (6 hari penuh)
+        $this->actingAs($owner)->post("/admin/villas/{$villa->id}/blocks", [
+            'tanggal_mulai' => $blockStart,
+            'tanggal_selesai' => $blockEnd,
+            'alasan' => 'perawatan',
+            'catatan' => 'Perawatan cat kayu',
+        ])->assertRedirect();
+
+        // 2. Simpan override harga rentang 20–23 (4 malam penuh)
+        $this->actingAs($owner)->post("/admin/villas/{$villa->id}/overrides", [
+            'tanggal_mulai' => $ovStart,
+            'tanggal_selesai' => $ovEnd,
+            'harga' => 1950000,
+            'min_malam' => 2,
+            'catatan' => 'Tarif Spesial Uji',
+        ])->assertRedirect();
+
+        // 3. Verifikasi halaman kalender admin merender seluruh tanggal terblokir (10..15) dan override (20..23)
+        $this->actingAs($owner)
+            ->get("/admin/kalender?villa_id={$villa->id}&month={$month}")
+            ->assertOk()
+            ->assertSee('6 hari')
+            ->assertSee('4 malam')
+            ->assertSee('Tarif Spesial Uji')
+            ->assertSee('★ 1.950rb');
+
+        // 4. Verifikasi API kalender publik & quote memakai blok 10..15 & tarif override 20..23
+        $calResp = $this->getJson("/api/villas/{$villa->slug}/calendar?from={$month}&months=1")
+            ->assertOk();
+
+        $days = collect($calResp->json('months.0.days'))->keyBy('date');
+        foreach (range(10, 15) as $d) {
+            $dt = sprintf('%s-%02d', $month, $d);
+            $this->assertFalse($days[$dt]['is_available'], "Tanggal {$dt} harus terblokir");
+            $this->assertSame('blocked', $days[$dt]['reason']);
+        }
+        foreach (range(20, 23) as $d) {
+            $dt = sprintf('%s-%02d', $month, $d);
+            $this->assertSame(1950000, $days[$dt]['price'], "Harga override pada {$dt} harus 1.950.000");
+        }
+
+        $quote = $this->postJson('/api/quote', [
+            'villa_slug' => $villa->slug,
+            'checkin_date' => "{$month}-20",
+            'checkout_date' => "{$month}-22",
+        ])->assertOk();
+        $this->assertSame(3900000, $quote->json('subtotal'));
+    }
 }
