@@ -62,4 +62,33 @@ class ImageOptimizationService
             Storage::disk('public')->delete($thumbPath);
         }
     }
+
+    /**
+     * Simpan aset logo / favicon situs di disk public.
+     */
+    public function storeBrandAsset(UploadedFile $file, string $prefix, int $maxWidth = 640, bool $asPng = false): string
+    {
+        $ext = $asPng ? 'png' : 'webp';
+        $path = "brand/{$prefix}-".Str::random(12).".{$ext}";
+
+        $image = $this->manager
+            ->decodePath($file->getRealPath())
+            ->orient()
+            ->scaleDown(width: $maxWidth);
+
+        $bytes = $asPng
+            ? (string) $image->encodeUsingFormat(Format::PNG)
+            : (string) $image->encodeUsingFormat(Format::WEBP, quality: 92);
+
+        Storage::disk('public')->put($path, $bytes);
+
+        return $path;
+    }
+
+    public function deleteBrandAsset(?string $path): void
+    {
+        if ($path && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
+    }
 }

@@ -13,6 +13,7 @@ use App\Models\Booking;
 use App\Models\Setting;
 use App\Models\Villa;
 use App\Services\ActivityLogger;
+use App\Services\AvailabilityService;
 use App\Services\BookingService;
 use App\Services\DocumentStorageService;
 use App\Services\PricingService;
@@ -34,6 +35,7 @@ class BookingController extends Controller
     public function __construct(
         private readonly BookingService $bookingService,
         private readonly PricingService $pricing,
+        private readonly AvailabilityService $availability,
         private readonly WhatsAppTemplateService $wa,
         private readonly DocumentStorageService $documents,
         private readonly ActivityLogger $logger,
@@ -84,12 +86,42 @@ class BookingController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        $villas = Villa::query()->aktif()->orderBy('urutan')->get();
+        $today = $this->pricing->todayWib()->toDateString();
+
+        $selectedVillaId = (int) old('villa_id', (int) $request->query('villa_id', 0));
+        $initialVilla = $villas->firstWhere('id', $selectedVillaId) ?? $villas->first();
+
+        $villasPayload = $villas->map(fn (Villa $v) => [
+            'id' => $v->id,
+            'slug' => $v->slug,
+            'nama' => $v->nama,
+            'kapasitas_tamu' => $v->kapasitas_tamu,
+            'jumlah_kamar' => $v->jumlah_kamar,
+            'jumlah_kamar_mandi' => $v->jumlah_kamar_mandi,
+            'harga_weekday' => $v->harga_weekday,
+            'harga_weekend' => $v->harga_weekend,
+            'min_malam' => $v->min_malam,
+            'deposit_nominal' => (int) ($v->deposit_nominal ?? 0),
+            'jam_checkin' => substr((string) ($v->jam_checkin ?: '14:00'), 0, 5),
+            'jam_checkout' => substr((string) ($v->jam_checkout ?: '12:00'), 0, 5),
+        ])->values()->all();
+
+        $initialCalendar = $initialVilla
+            ? $this->availability->getCalendarMonths($initialVilla, $this->pricing->todayWib()->startOfMonth(), 2)
+            : [];
+
         return view('admin.bookings.create', [
-            'villas' => Villa::query()->aktif()->orderBy('urutan')->get(),
+            'villas' => $villas,
+            'villasPayload' => $villasPayload,
+            'initialVillaId' => $initialVilla?->id,
+            'initialCalendar' => $initialCalendar,
             'defaultAdminFee' => (int) Setting::getValue('biaya_admin_default', 25000),
-            'today' => $this->pricing->todayWib()->toDateString(),
+            'dpMode' => (string) Setting::getValue('dp_mode', 'persen'),
+            'dpValue' => (int) Setting::getValue('dp_value', 30),
+            'today' => $today,
         ]);
     }
 

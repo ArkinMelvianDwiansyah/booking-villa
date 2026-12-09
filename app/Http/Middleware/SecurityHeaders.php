@@ -36,12 +36,12 @@ class SecurityHeaders
                 "form-action 'self'",
                 "frame-ancestors 'self'",
                 "object-src 'none'",
-                "img-src 'self' data: blob: https://www.facebook.com https://www.google-analytics.com https://maps.gstatic.com https://*.googleapis.com",
+                "img-src 'self' data: blob: https://www.facebook.com https://www.google-analytics.com https://maps.gstatic.com https://*.googleapis.com https://*.tile.openstreetmap.org",
                 "font-src 'self' data:",
                 "style-src 'self' 'unsafe-inline'",
                 // Alpine.js 3 standar membutuhkan 'unsafe-eval' untuk ekspresi Blade.
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://www.googletagmanager.com",
-                "connect-src 'self' https://www.facebook.com https://www.google-analytics.com https://region1.google-analytics.com",
+                "connect-src 'self' https://www.facebook.com https://www.google-analytics.com https://region1.google-analytics.com https://nominatim.openstreetmap.org",
                 "frame-src 'self' https://www.google.com https://maps.google.com",
             ]);
 

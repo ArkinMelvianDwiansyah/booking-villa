@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\GuestController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\TutorialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VillaController as AdminVillaController;
 use App\Http\Controllers\Api\CalendarController as ApiCalendarController;
@@ -130,5 +131,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
         });
+
+        Route::get('/tutorial', [TutorialController::class, 'index'])->name('tutorial');
     });
 });

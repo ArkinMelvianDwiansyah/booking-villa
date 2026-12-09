@@ -19,6 +19,7 @@
     "dependencies": {
         "@fontsource/lora": "^5.3.1",
         "@fontsource/plus-jakarta-sans": "^5.3.1",
-        "alpinejs": "^3.17.6"
+        "alpinejs": "^3.17.6",
+        "leaflet": "^1.9.4"
     }
 }

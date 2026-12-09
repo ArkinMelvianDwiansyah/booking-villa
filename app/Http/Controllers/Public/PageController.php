@@ -34,15 +34,31 @@ class PageController extends Controller
     public function contact(): View
     {
         $address = (string) Setting::getValue('site_address', 'Kawasan Wisata Dieng, Jawa Tengah');
-        $mapsOpenUrl = 'https://www.google.com/maps/search/?api=1&query='.urlencode($address);
-        $mapsEmbedUrl = 'https://www.google.com/maps?q='.urlencode($address).'&output=embed';
+        $lat = trim((string) Setting::getValue('site_latitude', ''));
+        $lng = trim((string) Setting::getValue('site_longitude', ''));
+
+        $mapsQuery = ($lat !== '' && $lng !== '' && is_numeric($lat) && is_numeric($lng))
+            ? "{$lat},{$lng}"
+            : $address;
+
+        $mapsOpenUrl = 'https://www.google.com/maps/search/?api=1&query='.urlencode($mapsQuery);
+        $mapsEmbedUrl = 'https://www.google.com/maps?q='.urlencode($mapsQuery).'&output=embed';
         $waPhone = $this->wa->normalizeWaNumber((string) Setting::getValue('wa_global', '6289680551957')) ?: '6289680551957';
+
+        $socialLinks = array_values(array_filter([
+            ['label' => 'Instagram', 'url' => trim((string) Setting::getValue('instagram_url', ''))],
+            ['label' => 'Facebook', 'url' => trim((string) Setting::getValue('facebook_url', ''))],
+            ['label' => 'X (Twitter)', 'url' => trim((string) Setting::getValue('x_url', ''))],
+            ['label' => 'TikTok', 'url' => trim((string) Setting::getValue('tiktok_url', ''))],
+            ['label' => 'YouTube', 'url' => trim((string) Setting::getValue('youtube_url', ''))],
+        ], fn (array $item) => $item['url'] !== ''));
 
         return view('public.pages.contact', [
             'generalWaUrl' => $this->wa->buildGeneralInquiryUrl(),
             'mapsOpenUrl' => $mapsOpenUrl,
             'mapsEmbedUrl' => $mapsEmbedUrl,
             'waPhone' => $waPhone,
+            'socialLinks' => $socialLinks,
         ]);
     }
 

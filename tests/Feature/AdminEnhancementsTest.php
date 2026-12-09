@@ -1,0 +1,163 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\UserRole;
+use App\Models\DateBlock;
+use App\Models\Setting;
+use App\Models\User;
+use App\Models\Villa;
+use Database\Seeders\SettingSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminEnhancementsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_manual_booking_create_renders_calendar_specs_and_blocks_maintenance_dates(): void
+    {
+        $this->seed(SettingSeeder::class);
+
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'is_active' => true,
+        ]);
+
+        $villa = Villa::query()->create([
+            'nama' => 'Villa Dieng Horizon',
+            'slug' => 'villa-dieng-horizon',
+            'deskripsi' => 'Villa keluarga nyaman dengan pemandangan pegunungan.',
+            'alamat' => 'Dieng Wetan',
+            'kapasitas_tamu' => 6,
+            'jumlah_kamar' => 3,
+            'jumlah_kamar_mandi' => 2,
+            'harga_weekday' => 850000,
+            'harga_weekend' => 1150000,
+            'hari_weekend' => [5, 6],
+            'min_malam' => 1,
+            'status' => 'aktif',
+            'urutan' => 1,
+        ]);
+
+        $checkin = now('Asia/Jakarta')->addDays(10)->toDateString();
+        $checkout = now('Asia/Jakarta')->addDays(12)->toDateString();
+
+        DateBlock::query()->create([
+            'villa_id' => $villa->id,
+            'tanggal_mulai' => $checkin,
+            'tanggal_selesai' => now('Asia/Jakarta')->addDays(11)->toDateString(),
+            'alasan' => 'perawatan',
+            'catatan' => 'Pembersihan menyeluruh',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.bookings.create'))
+            ->assertOk()
+            ->assertSee('Kalender Ketersediaan')
+            ->assertSee('Villa Dieng Horizon')
+            ->assertSee('Sembunyikan Sidebar')
+            ->assertSee('Panduan &amp; Tur', false);
+
+        $this->actingAs($admin)
+            ->post(route('admin.bookings.store'), [
+                'villa_id' => $villa->id,
+                'checkin_date' => $checkin,
+                'checkout_date' => $checkout,
+                'jumlah_tamu' => 4,
+                'nama' => 'Budi Santoso',
+                'wa_number' => '081234567890',
+                'sumber' => 'manual',
+                'biaya_admin' => 25000,
+            ])
+            ->assertSessionHasErrors('booking');
+    }
+
+    public function test_owner_settings_supports_logos_repeater_banks_map_pin_and_social_links(): void
+    {
+        $this->seed(SettingSeeder::class);
+        Storage::fake('public');
+
+        $owner = User::factory()->create([
+            'role' => UserRole::Owner,
+            'is_active' => true,
+        ]);
+
+        $darkLogo = UploadedFile::fake()->image('logo-dark.png', 240, 80);
+        $lightLogo = UploadedFile::fake()->image('logo-light.png', 240, 80);
+        $favicon = UploadedFile::fake()->image('favicon-custom.png', 64, 64);
+
+        $response = $this->actingAs($owner)->put(route('admin.settings.update'), [
+            'site_name' => 'Villa Dieng Heritage',
+            'site_tagline' => 'Nyaman untuk keluarga di puncak Dieng',
+            'site_address' => 'Jl. Raya Dieng Wetan Km 2',
+            'site_latitude' => '-7.205120',
+            'site_longitude' => '109.918230',
+            'wa_global' => '089680551957',
+            'instagram_url' => 'https://instagram.com/villadiengheritage',
+            'facebook_url' => 'https://facebook.com/villadiengheritage',
+            'x_url' => 'https://x.com/villadieng',
+            'tiktok_url' => 'https://tiktok.com/@villadieng',
+            'youtube_url' => 'https://youtube.com/@villadieng',
+            'logo_dark' => $darkLogo,
+            'logo_light' => $lightLogo,
+            'favicon' => $favicon,
+            'bank_accounts' => [
+                ['bank' => 'BCA', 'number' => '1122334455', 'holder' => 'Owner Heritage'],
+                ['bank' => 'Mandiri', 'number' => '9988776655', 'holder' => 'Owner Heritage'],
+            ],
+            'biaya_admin_default' => 25000,
+            'dp_mode' => 'persen',
+            'dp_value' => 30,
+            'batas_pelunasan_hari' => 7,
+            'batas_reschedule_hari' => 7,
+            'batas_batal_hari' => 7,
+            'kode_prefix_default' => 'VDH',
+            'wa_template_guest' => Setting::getValue('wa_template_guest'),
+            ...collect(range(1, 12))->mapWithKeys(fn ($i) => ["wa_template_b{$i}" => Setting::getValue("wa_template_b{$i}")])->all(),
+        ]);
+
+        $response->assertSessionHasNoErrors();
+
+        $darkPath = (string) Setting::getValue('site_logo_dark_path');
+        $lightPath = (string) Setting::getValue('site_logo_light_path');
+        $faviconPath = (string) Setting::getValue('site_favicon_path');
+
+        $this->assertNotEmpty($darkPath);
+        $this->assertNotEmpty($lightPath);
+        $this->assertNotEmpty($faviconPath);
+        Storage::disk('public')->assertExists($darkPath);
+        Storage::disk('public')->assertExists($lightPath);
+        Storage::disk('public')->assertExists($faviconPath);
+
+        $banks = json_decode((string) Setting::getValue('bank_accounts'), true);
+        $this->assertCount(2, $banks);
+        $this->assertSame('Mandiri', $banks[1]['bank']);
+
+        // Pastikan titik koordinat peta & sosmed tampil di halaman publik (/kontak & footer)
+        $this->get(route('pages.contact'))
+            ->assertOk()
+            ->assertSee('-7.205120%2C109.918230')
+            ->assertSee('https://facebook.com/villadiengheritage')
+            ->assertSee('https://tiktok.com/@villadieng')
+            ->assertSee($darkPath)
+            ->assertSee($faviconPath);
+    }
+
+    public function test_tutorial_page_and_sidebar_controls_render_for_admin_and_owner(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.tutorial'))
+            ->assertOk()
+            ->assertSee('Panduan Lengkap Operasional')
+            ->assertSee('Mulai Tur Cepat Interaktif (7 Langkah)')
+            ->assertSee('Keluar');
+    }
+}

@@ -1,4 +1,8 @@
 import Alpine from 'alpinejs';
+import 'leaflet/dist/leaflet.css';
+import { registerAdminManualBooking } from './components/admin-manual-booking';
+import { registerAdminSettings } from './components/admin-settings';
+import { registerAdminShell } from './components/admin-shell';
 import { registerVillaComponents } from './components/villa-booking';
 import { trackBookingDraft, trackEvent, trackWaGeneralClick } from './tracking';
 
@@ -26,4 +30,7 @@ Alpine.store('toast', {
 });
 
 registerVillaComponents(Alpine);
+registerAdminShell(Alpine);
+registerAdminManualBooking(Alpine);
+registerAdminSettings(Alpine);
 Alpine.start();

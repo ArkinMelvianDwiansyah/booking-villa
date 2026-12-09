@@ -12,14 +12,14 @@
     };
 
     $src = $variant === 'light'
-        ? asset('images/brand/logo-villa-dieng-light.webp')
-        : asset('images/brand/logo-villa-dieng-dark.webp');
+        ? ($site['logo_light_url'] ?? asset('images/brand/logo-villa-dieng-light.webp'))
+        : ($site['logo_dark_url'] ?? asset('images/brand/logo-villa-dieng-dark.webp'));
 @endphp
 
 <span {{ $attributes->merge(['class' => 'inline-flex items-center justify-center shrink-0']) }}>
     <img
         src="{{ $src }}"
-        alt="Logo Villa Dieng Pilihan"
+        alt="Logo {{ $site['name'] ?? 'Villa Dieng Pilihan' }}"
         width="128"
         height="100"
         class="{{ $sizeClasses }} w-auto object-contain select-none"

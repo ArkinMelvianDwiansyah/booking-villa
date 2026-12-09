@@ -90,6 +90,20 @@
                     </div>
                 @endif
             </div>
+
+            @if (!empty($socialLinks))
+                <div class="p-6 rounded-[24px] border border-[#E7E5DE] bg-white space-y-3">
+                    <div class="text-xs font-semibold text-[#68706C]">Kanal Media Sosial Resmi</div>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach ($socialLinks as $soc)
+                            <a href="{{ $soc['url'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F4F3EF] hover:bg-[#1E4638] text-xs font-semibold text-[#141917] hover:text-white transition">
+                                <span>{{ $soc['label'] }}</span>
+                                <span aria-hidden="true">&nearr;</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- Right: Quick WhatsApp Message Composer --}}
