@@ -58,7 +58,8 @@ class AdminEnhancementsTest extends TestCase
             ->assertOk()
             ->assertSee('Kalender Ketersediaan')
             ->assertSee('Villa Dieng Horizon')
-            ->assertSee('Sembunyikan Sidebar')
+            ->assertSee('Perkecil Sidebar')
+            ->assertSee('admin-tour-spotlight')
             ->assertSee('Panduan &amp; Tur', false);
 
         $this->actingAs($admin)
@@ -159,5 +160,54 @@ class AdminEnhancementsTest extends TestCase
             ->assertSee('Panduan Lengkap Operasional')
             ->assertSee('Mulai Tur Cepat Interaktif (7 Langkah)')
             ->assertSee('Keluar');
+    }
+
+    public function test_redesigned_villa_create_and_edit_pages_render_and_save_structured_data(): void
+    {
+        $owner = User::factory()->create([
+            'role' => UserRole::Owner,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('admin.villas.create'))
+            ->assertOk()
+            ->assertSee('1. Informasi Dasar Villa')
+            ->assertSee('4. Alamat &amp; Titik Peta Villa', false)
+            ->assertSee('Pratinjau Kartu Villa')
+            ->assertSee('+ Tambah FAQ');
+
+        $this->actingAs($owner)
+            ->post(route('admin.villas.store'), [
+                'nama' => 'Villa Prau Mist',
+                'deskripsi' => 'Villa hangat menghadap sunrise Prau.',
+                'alamat' => 'Dieng Kulon, Batur',
+                'latitude' => '-7.204400',
+                'longitude' => '109.914500',
+                'kapasitas_tamu' => 8,
+                'jumlah_kamar' => 3,
+                'jumlah_kamar_mandi' => 2,
+                'jam_checkin' => '14:00',
+                'jam_checkout' => '12:00',
+                'min_malam' => 1,
+                'harga_weekday' => 1100000,
+                'harga_weekend' => 1450000,
+                'hari_weekend' => [5, 6],
+                'kode_prefix' => 'VPM',
+                'faq_raw' => "Ada water heater?|Ya tersedia 24 jam.",
+                'status' => 'aktif',
+                'urutan' => 1,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $villa = Villa::query()->where('nama', 'Villa Prau Mist')->firstOrFail();
+        $this->assertSame('-7.2044000', (string) $villa->latitude);
+        $this->assertCount(1, $villa->faq);
+
+        $this->actingAs($owner)
+            ->get(route('admin.villas.edit', $villa))
+            ->assertOk()
+            ->assertSee('Pratinjau Kartu Villa')
+            ->assertSee('Simpan Perubahan Villa');
     }
 }

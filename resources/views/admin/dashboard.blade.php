@@ -20,7 +20,7 @@
 </div>
 
 {{-- Row 1: 4 Kartu Metrik Operasional Utama --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+<div data-tour="dashboard-metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
     <div class="bg-white rounded-2xl border border-[#E3DCCE] p-5 resort-card-shadow">
         <div class="text-[11px] uppercase tracking-wider font-semibold text-[#5C6B63]">Menunggu Pembayaran</div>
         <div class="text-2xl md:text-3xl font-bold text-[#16231D] mt-1.5 tabular-nums">{{ $metrics['waiting_count'] }}</div>

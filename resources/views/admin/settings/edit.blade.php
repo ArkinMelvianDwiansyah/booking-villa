@@ -61,7 +61,7 @@
         @method('PUT')
 
         {{-- 1. Identitas Situs & Logo (Hitam, Putih & Favicon) --}}
-        <section class="bg-white rounded-3xl border border-[#E3DCCE] p-6 shadow-xs space-y-5">
+        <section data-tour="settings-brand" class="bg-white rounded-3xl border border-[#E3DCCE] p-6 shadow-xs space-y-5">
             <div>
                 <h2 class="font-serif text-lg font-bold text-[#16231D]">Identitas Situs &amp; Brand Logo</h2>
                 <p class="text-xs text-[#6B705C]">Sesuaikan logo versi latar terang (gelap/hitam), versi latar gelap (terang/putih), serta ikon tab browser.</p>

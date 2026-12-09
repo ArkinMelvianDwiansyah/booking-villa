@@ -101,7 +101,7 @@
             </section>
 
             {{-- 2. Kalender Ketersediaan Interaktif (2 Bulan) --}}
-            <section class="rounded-3xl bg-white border border-[#E3DCCE] p-5 sm:p-6 shadow-xs space-y-4">
+            <section data-tour="manual-booking-calendar" class="rounded-3xl bg-white border border-[#E3DCCE] p-5 sm:p-6 shadow-xs space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="font-serif text-lg font-bold text-[#16231D]">Kalender Ketersediaan &amp; Tarif Harian</h2>

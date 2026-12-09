@@ -3,7 +3,7 @@
 @section('title', 'Kelola Villa')
 
 @section('content')
-<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+<div data-tour="villas-header" class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="font-serif text-2xl font-bold">Daftar Villa</h1>
         <p class="text-xs text-slate-500 mt-0.5">Setiap villa disewakan utuh dan memiliki kalender harga masing-masing.</p>

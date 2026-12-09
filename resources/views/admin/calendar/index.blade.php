@@ -109,7 +109,7 @@
             }"
         >
             {{-- Panel Kalender Utama --}}
-            <section class="bg-white rounded-2xl border border-[#E3DCCE] p-4 md:p-6 resort-card-shadow">
+            <section data-tour="calendar-board" class="bg-white rounded-2xl border border-[#E3DCCE] p-4 md:p-6 resort-card-shadow">
                 {{-- Navigasi Bulan + Kontrol Mode Pemilihan --}}
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-[#EFECE4]">
                     <div class="flex items-center gap-2">

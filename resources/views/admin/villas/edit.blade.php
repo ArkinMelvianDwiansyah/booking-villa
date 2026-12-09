@@ -20,15 +20,9 @@
     </div>
 
     {{-- Form Info Utama Villa --}}
-    <form action="{{ route('admin.villas.update', $villa) }}" method="POST" class="bg-white rounded-2xl border border-[#E3DCCE] p-6 shadow-sm space-y-4">
+    <form action="{{ route('admin.villas.update', $villa) }}" method="POST">
         @csrf @method('PUT')
-        <h2 class="font-serif text-lg font-bold">Informasi Dasar &amp; Tarif</h2>
-        @include('admin.villas._form')
-        <div class="pt-4 border-t border-[#E3DCCE] flex justify-end">
-            <button type="submit" class="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#172A22] hover:bg-[#223B30] text-white text-sm font-semibold">
-                Simpan Perubahan Villa
-            </button>
-        </div>
+        @include('admin.villas._form', ['submitLabel' => 'Simpan Perubahan Villa'])
     </form>
 
     {{-- Galeri Foto WebP --}}

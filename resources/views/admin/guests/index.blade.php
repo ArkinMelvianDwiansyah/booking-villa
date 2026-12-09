@@ -5,7 +5,7 @@
 @section('content')
 <div class="space-y-6">
     {{-- Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
+    <div data-tour="guests-header" class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <p class="text-[11px] uppercase tracking-[0.18em] text-[#A8763E] font-semibold">Direktori Penyewa</p>
             <h1 class="font-serif text-2xl md:text-3xl font-semibold text-[#16231D] mt-0.5">Data Tamu &amp; Dokumen</h1>
