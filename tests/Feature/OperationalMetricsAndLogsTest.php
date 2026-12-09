@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\Amenity;
 use App\Models\Booking;
 use App\Models\User;
 use App\Models\Villa;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\FullCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class OperationalMetricsAndLogsTest extends TestCase
@@ -109,5 +112,21 @@ class OperationalMetricsAndLogsTest extends TestCase
             ->assertOk()
             ->assertSee('Tambah Fasilitas Villa')
             ->assertSee('Jacuzzi Uji');
+    }
+
+    public function test_full_catalog_seeder_is_idempotent_and_installs_13_villas_and_photos(): void
+    {
+        Storage::fake('public');
+
+        $this->seed(FullCatalogSeeder::class);
+        $this->seed(FullCatalogSeeder::class);
+
+        $this->assertSame(15, Amenity::query()->count());
+        $this->assertSame(13, Villa::query()->count());
+        $this->assertSame(26, \App\Models\VillaPhoto::query()->count());
+
+        $pavilion = Villa::query()->where('kode_prefix', 'DPL')->firstOrFail();
+        $this->assertCount(2, $pavilion->photos);
+        Storage::disk('public')->assertExists($pavilion->photos->first()->path);
     }
 }
