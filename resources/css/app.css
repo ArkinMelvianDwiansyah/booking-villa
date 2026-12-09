@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.blade.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-serif: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    --color-canvas: #FFFFFF;
+    --color-subtle: #F4F3EF;
+    --color-surface: #FFFFFF;
+    --color-line: #E7E5DE;
+    --color-ink: #141917;
+    --color-muted: #68706C;
+    --color-forest: #1E4638;
+    --color-forest-dark: #153328;
+    --color-forest-tint: #EAF2EE;
+    --color-star: #D98A1F;
+    --color-wa: #16803C;
+    --color-wa-dark: #116630;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: var(--color-canvas);
+        color: var(--color-ink);
+    }
+
+    body {
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, .font-display {
+        font-family: var(--font-sans);
+        letter-spacing: -0.025em;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.villa-card-shadow {
+    box-shadow: 0 12px 32px -14px rgba(20, 25, 23, 0.14), 0 2px 8px -2px rgba(20, 25, 23, 0.05);
+}
+
+.villa-float-shadow {
+    box-shadow: 0 20px 44px -16px rgba(20, 25, 23, 0.24), 0 4px 12px -4px rgba(20, 25, 23, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
