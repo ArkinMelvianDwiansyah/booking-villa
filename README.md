@@ -15,7 +15,7 @@ Platform reservasi villa privat Dataran Tinggi Dieng berbasis **Laravel 13**, **
 ```bash
 git clone https://github.com/ArkinMelvianDwiansyah/booking-villa.git .
 cp .env.example .env
-# Edit .env (APP_ENV=production, APP_DEBUG=false, APP_URL, DB_*)
+# Edit .env (APP_ENV=production, APP_DEBUG=false, APP_URL=https://villa.jalaninweb.com, DB_DATABASE=villa_dieng, DB_USERNAME, DB_PASSWORD)
 composer install --no-dev --optimize-autoloader
 php artisan key:generate
 php artisan storage:link
