@@ -3,7 +3,7 @@
 @section('title', 'Pengguna Admin (Khusus Owner)')
 
 @section('content')
-<div class="max-w-4xl space-y-6">
+<div class="w-full space-y-6">
     <div>
         <h1 class="font-serif text-2xl font-bold">Pengguna Dashboard (Owner &amp; Admin)</h1>
         <p class="text-xs text-slate-500 mt-0.5">Kelola akun, peran, status aktif, dan reset password.</p>

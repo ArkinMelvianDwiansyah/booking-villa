@@ -3,10 +3,10 @@
 @section('title', 'Panduan & Tur Penggunaan Aplikasi')
 
 @section('content')
-<div class="max-w-6xl mx-auto space-y-6">
+<div class="w-full space-y-6">
     {{-- Hero Panduan --}}
     <section class="rounded-3xl bg-[#172A22] text-[#F9F6F0] p-6 sm:p-8 shadow-md relative overflow-hidden">
-        <div class="max-w-3xl space-y-3 relative z-10">
+        <div class="max-w-4xl space-y-3 relative z-10">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#E9C48C] text-[11px] font-semibold uppercase tracking-[0.16em]">
                 Pusat Bantuan Admin &amp; Owner
             </span>

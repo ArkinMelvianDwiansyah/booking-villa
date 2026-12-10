@@ -26,7 +26,7 @@
 @endphp
 
 <div
-    class="max-w-7xl mx-auto space-y-6"
+    class="w-full space-y-6"
     x-data="{
         viewerOpen: false,
         viewerUrl: '',

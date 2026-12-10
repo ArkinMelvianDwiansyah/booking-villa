@@ -3,7 +3,7 @@
 @section('title', 'Buat Booking Manual')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-5">
+<div class="w-full space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A8763E]">Operasional Pemesanan</p>

@@ -253,7 +253,7 @@
         {{-- Area Konten Utama --}}
         <div class="flex-1 min-w-0 flex flex-col">
             {{-- Sticky Executive Desktop Header --}}
-            <header class="hidden lg:flex sticky top-0 z-30 h-16 px-6 lg:px-8 items-center justify-between gap-4 bg-[#F9F6F0]/90 backdrop-blur-md border-b border-[#E5DEC9]">
+            <header class="hidden lg:flex sticky top-0 z-30 h-16 px-4 md:px-6 items-center justify-between gap-4 bg-[#F9F6F0]/90 backdrop-blur-md border-b border-[#E5DEC9]">
                 <div class="flex items-center gap-3 min-w-0">
                     <button
                         type="button"
@@ -310,7 +310,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 min-w-0 p-4 md:p-6 lg:p-8 admin-content-enter">
+            <main class="flex-1 min-w-0 p-4 md:p-5 lg:p-6 admin-content-enter">
                 @if (session('success'))
                     <div class="mb-5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 font-medium shadow-xs">
                         {{ session('success') }}

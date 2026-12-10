@@ -13,7 +13,7 @@
     </a>
 </div>
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
     @foreach ($villas as $villa)
         <div class="bg-white rounded-2xl border border-[#E3DCCE] overflow-hidden shadow-sm flex flex-col">
             <div class="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative shrink-0">

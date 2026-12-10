@@ -34,7 +34,7 @@
     ];
 @endphp
 
-<div class="max-w-5xl space-y-6">
+<div class="w-full space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A8763E]">Konfigurasi Owner</p>

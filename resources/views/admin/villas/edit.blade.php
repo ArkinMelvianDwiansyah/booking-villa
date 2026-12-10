@@ -3,7 +3,7 @@
 @section('title', 'Kelola ' . $villa->nama)
 
 @section('content')
-<div class="max-w-6xl space-y-8">
+<div class="w-full space-y-8">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <a href="{{ route('admin.villas.index') }}" class="text-xs font-semibold text-slate-500 hover:underline">&larr; Kembali ke Daftar Villa</a>

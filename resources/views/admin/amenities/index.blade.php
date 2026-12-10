@@ -3,7 +3,7 @@
 @section('title', 'Master Fasilitas')
 
 @section('content')
-<div class="max-w-4xl space-y-6">
+<div class="w-full space-y-6">
     <div>
         <h1 class="font-serif text-2xl font-bold">Master Fasilitas Villa</h1>
         <p class="text-xs text-slate-500 mt-0.5">Kelola ikon dan nama fasilitas yang dapat dipilih pada setiap villa.</p>
