@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\Booking;
 use App\Models\DateBlock;
 use App\Models\Setting;
 use App\Models\User;
@@ -209,5 +210,129 @@ class AdminEnhancementsTest extends TestCase
             ->assertOk()
             ->assertSee('Pratinjau Kartu Villa')
             ->assertSee('Simpan Perubahan Villa');
+    }
+
+    public function test_booking_pages_connect_bank_accounts_from_settings_and_render_file_upload_preview(): void
+    {
+        $this->seed(SettingSeeder::class);
+        Storage::fake('local');
+
+        Setting::setValue('bank_accounts', [
+            ['bank' => 'BCA', 'number' => '1234567890', 'holder' => 'Pengelola Villa Dieng'],
+            ['bank' => 'Mandiri', 'number' => '8889990001', 'holder' => 'Owner Dieng'],
+        ]);
+
+        $owner = User::factory()->create([
+            'role' => UserRole::Owner,
+            'is_active' => true,
+        ]);
+
+        $villa = Villa::query()->create([
+            'nama' => 'Villa Arjuna Test',
+            'slug' => 'villa-arjuna-test',
+            'deskripsi' => 'Villa nyaman.',
+            'alamat' => 'Dieng Wetan',
+            'kapasitas_tamu' => 6,
+            'jumlah_kamar' => 2,
+            'jumlah_kamar_mandi' => 2,
+            'harga_weekday' => 1000000,
+            'harga_weekend' => 1300000,
+            'hari_weekend' => [5, 6],
+            'min_malam' => 1,
+            'status' => 'aktif',
+            'urutan' => 1,
+        ]);
+
+        $expectedBankBca = 'BCA — 1234567890 (a.n. Pengelola Villa Dieng)';
+        $expectedBankMandiri = 'Mandiri — 8889990001 (a.n. Owner Dieng)';
+
+        // 1. Booking Manual memuat rekening dari Pengaturan
+        $this->actingAs($owner)
+            ->get(route('admin.bookings.create'))
+            ->assertOk()
+            ->assertSee($expectedBankBca)
+            ->assertSee($expectedBankMandiri);
+
+        // 2. Buat booking manual terkonfirmasi dengan rekening terpilih
+        $checkin = now('Asia/Jakarta')->addDays(20)->toDateString();
+        $checkout = now('Asia/Jakarta')->addDays(22)->toDateString();
+
+        $this->actingAs($owner)
+            ->post(route('admin.bookings.store'), [
+                'villa_id' => $villa->id,
+                'checkin_date' => $checkin,
+                'checkout_date' => $checkout,
+                'jumlah_tamu' => 4,
+                'nama' => 'Arkin Uji',
+                'wa_number' => '081234567899',
+                'sumber' => 'manual',
+                'biaya_admin' => 25000,
+                'confirm_dp' => '1',
+                'dp_paid_nominal' => 600000,
+                'rekening_tujuan' => $expectedBankBca,
+                'issue_code' => '1',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $booking = Booking::query()->latest('id')->firstOrFail();
+
+        // 3. Halaman detail booking menampilkan dropdown rekening + upload pratinjau rapi
+        $this->actingAs($owner)
+            ->get(route('admin.bookings.show', $booking))
+            ->assertOk()
+            ->assertSee($expectedBankBca)
+            ->assertSee($expectedBankMandiri)
+            ->assertSee('Pilih atau seret file ke sini')
+            ->assertSee('adminFileUpload');
+
+        // 4. Catat pelunasan dengan bukti transfer + rekening Mandiri -> tombol Pratinjau Bukti tampil
+        $proofFile = UploadedFile::fake()->image('bukti-lunas.jpg', 400, 600);
+        $this->actingAs($owner)
+            ->post(route('admin.bookings.payments.store', $booking), [
+                'jenis' => 'pelunasan',
+                'nominal' => 1425000,
+                'tanggal_bayar' => now('Asia/Jakarta')->toDateString(),
+                'rekening_tujuan' => $expectedBankMandiri,
+                'catatan' => 'Pelunasan via Mandiri',
+                'bukti' => $proofFile,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($owner)
+            ->get(route('admin.bookings.show', $booking))
+            ->assertOk()
+            ->assertSee($expectedBankMandiri)
+            ->assertSee('Pratinjau Bukti');
+
+        // 5. Simpan Catatan Internal -> isi catatan tampil di box catatan aktif & Riwayat Perubahan Booking
+        $this->actingAs($owner)
+            ->patch(route('admin.bookings.note.update', $booking), [
+                'catatan_internal' => 'Client sudah tefollowup via WA',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($owner)
+            ->get(route('admin.bookings.show', $booking))
+            ->assertOk()
+            ->assertSee('Isi Catatan: Client sudah tefollowup via WA')
+            ->assertSee('Client sudah tefollowup via WA');
+
+        // 6. Halaman profil tamu menampilkan dropzone KTP rapi + pratinjau
+        $this->actingAs($owner)
+            ->get(route('admin.guests.show', $booking->guest))
+            ->assertOk()
+            ->assertSee('Pilih atau seret file ke sini')
+            ->assertSee('Pratinjau KTP Tamu');
+
+        // 7. Quote API menandai is_weekend dengan akurat untuk malam Jumat/Sabtu
+        $this->postJson('/api/quote', [
+            'villa_slug' => $villa->slug,
+            'checkin_date' => '2027-01-14', // Kamis (Weekday)
+            'checkout_date' => '2027-01-16', // checkout Sabtu -> malam Kamis + Jumat (Weekend)
+            'jumlah_tamu' => 2,
+        ])
+            ->assertOk()
+            ->assertJsonPath('nights.0.is_weekend', false)
+            ->assertJsonPath('nights.1.is_weekend', true);
     }
 }

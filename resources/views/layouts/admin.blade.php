@@ -73,7 +73,7 @@
         >
             {{-- Header Brand --}}
             <div class="admin-sidebar-header h-16 px-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 min-w-0 group" title="{{ $siteBrandName ?? 'Villa Dieng' }}">
+                <a href="{{ route('admin.dashboard') }}" class="admin-sidebar-brand-link flex items-center gap-2.5 min-w-0 group" title="{{ $siteBrandName ?? 'Villa Dieng' }}">
                     <x-brand-logo variant="light" size="sm" />
                     <div class="admin-sidebar-brand-text min-w-0">
                         <div class="font-bold text-sm text-white truncate leading-tight group-hover:text-[#F6E4C5] transition">{{ $siteBrandName ?? 'Villa Dieng' }}</div>
@@ -298,11 +298,11 @@
                         <span>+ Booking Manual</span>
                     </a>
 
-                    <div class="flex items-center gap-2 pl-2 border-l border-[#DFD6C4]">
-                        <div class="w-8 h-8 rounded-full bg-[#172A22] text-[#F6E4C5] text-[11px] font-bold flex items-center justify-center">
+                    <div class="flex items-center gap-2.5 pl-3 ml-0.5 border-l border-[#DFD6C4] h-9">
+                        <div class="w-8 h-8 rounded-full bg-[#172A22] text-[#F6E4C5] text-[11px] font-bold flex items-center justify-center shrink-0">
                             {{ $userInitials }}
                         </div>
-                        <div class="leading-tight hidden xl:block">
+                        <div class="hidden xl:flex flex-col justify-center leading-tight min-w-0">
                             <div class="text-xs font-semibold text-[#16231D] max-w-[140px] truncate">{{ auth()->user()->name }}</div>
                             <div class="text-[10px] text-[#6B705C]">{{ auth()->user()->role->label() }}</div>
                         </div>

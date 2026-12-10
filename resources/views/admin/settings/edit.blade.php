@@ -86,54 +86,84 @@
             {{-- 3 Kartu Upload Logo Hitam, Logo Putih & Favicon --}}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[#EFE8DA]">
                 {{-- Logo Hitam / Gelap --}}
-                <div class="rounded-2xl border border-[#E3DCCE] p-4 bg-[#FAF8F4] space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-[#16231D]">Logo Gelap / Hitam</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#D8CEBC] text-[#6B705C]">Untuk latar terang</span>
+                <div class="rounded-2xl border border-[#E3DCCE] p-4 bg-[#FAF8F4] space-y-3 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-[#16231D]">Logo Gelap / Hitam</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#D8CEBC] text-[#6B705C]">Untuk latar terang</span>
+                        </div>
+                        <div class="h-24 rounded-xl bg-white border border-[#E5DEC9] flex items-center justify-center p-3">
+                            <img :src="darkPreview" alt="Preview Logo Gelap" class="max-h-16 w-auto object-contain">
+                        </div>
                     </div>
-                    <div class="h-20 rounded-xl bg-white border border-[#E5DEC9] flex items-center justify-center p-3">
-                        <img :src="darkPreview" alt="Preview Logo Gelap" class="max-h-14 w-auto object-contain">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-[#D8CEBC] bg-white px-2.5 py-1.5">
+                            <span class="text-[11px] text-[#5C6B63] truncate" x-text="darkFileName || 'Menggunakan logo saat ini'"></span>
+                            <label class="px-3 py-1 rounded-full bg-[#172A22] hover:bg-[#234034] text-white text-[11px] font-semibold cursor-pointer shrink-0 transition">
+                                Pilih File
+                                <input type="file" name="logo_dark" accept="image/png,image/jpeg,image/webp" @change="previewImage($event, 'dark')" class="sr-only">
+                            </label>
+                        </div>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] text-[#6B705C] cursor-pointer">
+                            <input type="checkbox" name="reset_logo_dark" value="1" x-model="resetDark" class="rounded border-[#D8CEBC]">
+                            Kembalikan logo bawaan
+                        </label>
                     </div>
-                    <input type="file" name="logo_dark" accept="image/png,image/jpeg,image/webp" @change="previewImage($event, 'dark')" class="block w-full text-[11px] text-[#4A5043] file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-[#172A22] file:text-white hover:file:bg-[#234034] cursor-pointer">
-                    <label class="inline-flex items-center gap-1.5 text-[11px] text-[#6B705C] cursor-pointer">
-                        <input type="checkbox" name="reset_logo_dark" value="1" x-model="resetDark" class="rounded border-[#D8CEBC]">
-                        Kembalikan logo bawaan
-                    </label>
                 </div>
 
                 {{-- Logo Putih / Terang --}}
-                <div class="rounded-2xl border border-[#E3DCCE] p-4 bg-[#FAF8F4] space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-[#16231D]">Logo Terang / Putih</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#172A22] text-[#F6E4C5]">Untuk latar gelap</span>
+                <div class="rounded-2xl border border-[#E3DCCE] p-4 bg-[#FAF8F4] space-y-3 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-[#16231D]">Logo Terang / Putih</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#172A22] text-[#F6E4C5]">Untuk latar gelap</span>
+                        </div>
+                        <div class="h-24 rounded-xl bg-[#172A22] border border-[#244035] flex items-center justify-center p-3">
+                            <img :src="lightPreview" alt="Preview Logo Terang" class="max-h-16 w-auto object-contain">
+                        </div>
                     </div>
-                    <div class="h-20 rounded-xl bg-[#172A22] border border-[#244035] flex items-center justify-center p-3">
-                        <img :src="lightPreview" alt="Preview Logo Terang" class="max-h-14 w-auto object-contain">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-[#D8CEBC] bg-white px-2.5 py-1.5">
+                            <span class="text-[11px] text-[#5C6B63] truncate" x-text="lightFileName || 'Menggunakan logo saat ini'"></span>
+                            <label class="px-3 py-1 rounded-full bg-[#172A22] hover:bg-[#234034] text-white text-[11px] font-semibold cursor-pointer shrink-0 transition">
+                                Pilih File
+                                <input type="file" name="logo_light" accept="image/png,image/jpeg,image/webp" @change="previewImage($event, 'light')" class="sr-only">
+                            </label>
+                        </div>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] text-[#6B705C] cursor-pointer">
+                            <input type="checkbox" name="reset_logo_light" value="1" x-model="resetLight" class="rounded border-[#D8CEBC]">
+                            Kembalikan logo bawaan
+                        </label>
                     </div>
-                    <input type="file" name="logo_light" accept="image/png,image/jpeg,image/webp" @change="previewImage($event, 'light')" class="block w-full text-[11px] text-[#4A5043] file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-[#172A22] file:text-white hover:file:bg-[#234034] cursor-pointer">
-                    <label class="inline-flex items-center gap-1.5 text-[11px] text-[#6B705C] cursor-pointer">
-                        <input type="checkbox" name="reset_logo_light" value="1" x-model="resetLight" class="rounded border-[#D8CEBC]">
-                        Kembalikan logo bawaan
-                    </label>
                 </div>
 
                 {{-- Ikon / Favicon --}}
-                <div class="rounded-2xl border border-[#E3DCCE] p-4 bg-[#FAF8F4] space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-[#16231D]">Ikon Situs (Favicon)</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#D8CEBC] text-[#6B705C]">Tab Browser</span>
-                    </div>
-                    <div class="h-20 rounded-xl bg-white border border-[#E5DEC9] flex items-center justify-center gap-3 p-3">
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F4F1EA] border border-[#E5DEC9]">
-                            <img :src="faviconPreview" alt="Preview Favicon" class="w-6 h-6 rounded object-contain">
-                            <span class="text-[11px] font-medium text-[#16231D]">Tab Website</span>
+                <div class="rounded-2xl border border-[#E3DCCE] p-4 bg-[#FAF8F4] space-y-3 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-[#16231D]">Ikon Situs (Favicon)</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#D8CEBC] text-[#6B705C]">Tab Browser</span>
+                        </div>
+                        <div class="h-24 rounded-xl bg-white border border-[#E5DEC9] flex items-center justify-center gap-3 p-3">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4F1EA] border border-[#E5DEC9]">
+                                <img :src="faviconPreview" alt="Preview Favicon" class="w-7 h-7 rounded object-contain">
+                                <span class="text-[11px] font-semibold text-[#16231D]">Tab Website</span>
+                            </div>
                         </div>
                     </div>
-                    <input type="file" name="favicon" accept="image/png,image/jpeg,image/webp" @change="previewImage($event, 'favicon')" class="block w-full text-[11px] text-[#4A5043] file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-[#172A22] file:text-white hover:file:bg-[#234034] cursor-pointer">
-                    <label class="inline-flex items-center gap-1.5 text-[11px] text-[#6B705C] cursor-pointer">
-                        <input type="checkbox" name="reset_favicon" value="1" x-model="resetFavicon" class="rounded border-[#D8CEBC]">
-                        Kembalikan ikon bawaan
-                    </label>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-[#D8CEBC] bg-white px-2.5 py-1.5">
+                            <span class="text-[11px] text-[#5C6B63] truncate" x-text="faviconFileName || 'Menggunakan ikon saat ini'"></span>
+                            <label class="px-3 py-1 rounded-full bg-[#172A22] hover:bg-[#234034] text-white text-[11px] font-semibold cursor-pointer shrink-0 transition">
+                                Pilih File
+                                <input type="file" name="favicon" accept="image/png,image/jpeg,image/webp" @change="previewImage($event, 'favicon')" class="sr-only">
+                            </label>
+                        </div>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] text-[#6B705C] cursor-pointer">
+                            <input type="checkbox" name="reset_favicon" value="1" x-model="resetFavicon" class="rounded border-[#D8CEBC]">
+                            Kembalikan ikon bawaan
+                        </label>
+                    </div>
                 </div>
             </div>
         </section>
@@ -311,29 +341,32 @@
         {{-- 6. Notifikasi Telegram & Tracking --}}
         <section class="bg-white rounded-3xl border border-[#E3DCCE] p-6 shadow-xs space-y-4">
             <h2 class="font-serif text-lg font-bold text-[#16231D]">Notifikasi Telegram Bot &amp; Pelacakan Iklan</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                <label class="inline-flex items-center gap-2 text-sm font-medium pt-2 cursor-pointer">
-                    <input type="checkbox" name="telegram_enabled" value="1" @checked(old('telegram_enabled', $settings['telegram_enabled']) === '1')>
-                    <span>Aktifkan Notifikasi Telegram</span>
-                </label>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                    <span class="block text-xs font-semibold text-[#4A5043] mb-1">Status Pengiriman Bot</span>
+                    <label class="flex items-center gap-2.5 min-h-[40px] px-3.5 rounded-xl border border-[#D8CEBC] bg-[#FAF8F4] hover:bg-[#F5F0E6] text-sm font-medium text-[#16231D] cursor-pointer transition">
+                        <input type="checkbox" name="telegram_enabled" value="1" @checked(old('telegram_enabled', $settings['telegram_enabled']) === '1') class="rounded border-[#CBBFA8] text-[#172A22]">
+                        <span>Aktifkan Notifikasi Telegram</span>
+                    </label>
+                </div>
                 <div>
                     <label class="block text-xs font-semibold text-[#4A5043] mb-1">Bot Token {{ $hasTelegramToken ? '(tersimpan terenkripsi — kosongkan jika tetap)' : '' }}</label>
-                    <input type="password" name="telegram_bot_token" placeholder="123456:ABC-DEF..." class="w-full min-h-[40px] px-3 rounded-xl border border-[#D8CEBC] text-sm">
+                    <input type="password" name="telegram_bot_token" placeholder="123456:ABC-DEF..." class="w-full min-h-[40px] px-3.5 rounded-xl border border-[#D8CEBC] text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-[#4A5043] mb-1">Chat ID Admin / Grup</label>
-                    <input type="text" name="telegram_chat_id" value="{{ old('telegram_chat_id', $settings['telegram_chat_id']) }}" class="w-full min-h-[40px] px-3 rounded-xl border border-[#D8CEBC] text-sm">
+                    <input type="text" name="telegram_chat_id" value="{{ old('telegram_chat_id', $settings['telegram_chat_id']) }}" placeholder="Contoh: -1001234567890" class="w-full min-h-[40px] px-3.5 rounded-xl border border-[#D8CEBC] text-sm tabular-nums">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#EFE8DA]">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-[#EFE8DA]">
                 <div>
                     <label class="block text-xs font-semibold text-[#4A5043] mb-1">Meta Pixel ID (opsional)</label>
-                    <input type="text" name="meta_pixel_id" value="{{ old('meta_pixel_id', $settings['meta_pixel_id']) }}" placeholder="Contoh: 123456789012345" class="w-full min-h-[40px] px-3 rounded-xl border border-[#D8CEBC] text-sm">
+                    <input type="text" name="meta_pixel_id" value="{{ old('meta_pixel_id', $settings['meta_pixel_id']) }}" placeholder="Contoh: 123456789012345" class="w-full min-h-[40px] px-3.5 rounded-xl border border-[#D8CEBC] text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-[#4A5043] mb-1">GA4 Measurement ID (opsional)</label>
-                    <input type="text" name="ga4_measurement_id" value="{{ old('ga4_measurement_id', $settings['ga4_measurement_id']) }}" placeholder="Contoh: G-XXXXXXXXXX" class="w-full min-h-[40px] px-3 rounded-xl border border-[#D8CEBC] text-sm">
+                    <input type="text" name="ga4_measurement_id" value="{{ old('ga4_measurement_id', $settings['ga4_measurement_id']) }}" placeholder="Contoh: G-XXXXXXXXXX" class="w-full min-h-[40px] px-3.5 rounded-xl border border-[#D8CEBC] text-sm">
                 </div>
             </div>
         </section>

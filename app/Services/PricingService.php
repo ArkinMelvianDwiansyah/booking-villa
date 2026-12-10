@@ -118,16 +118,24 @@ class PricingService
                 ->where('tanggal_selesai', '>=', $start->toDateString())
                 ->get();
 
+        $weekendDays = array_map('intval', $villa->hari_weekend ?? [5, 6]);
         $nights = [];
         $subtotal = 0;
 
         foreach (CarbonPeriod::create($start, $end->copy()->subDay()) as $nightDate) {
-            $price = $this->priceForDate($villa, $nightDate, $overrides);
+            $override = $this->findOverrideForDate($villa, $nightDate->toDateString(), $overrides);
+            $isOverride = $override !== null;
+            $isWeekend = ! $isOverride && in_array($nightDate->dayOfWeekIso, $weekendDays, true);
+            $price = $isOverride
+                ? (int) $override->harga
+                : ($isWeekend ? (int) $villa->harga_weekend : (int) $villa->harga_weekday);
             $subtotal += $price;
             $nights[] = [
                 'date' => $nightDate->toDateString(),
                 'label' => $nightDate->translatedFormat('D, d M Y'),
                 'price' => $price,
+                'is_weekend' => $isWeekend,
+                'is_override' => $isOverride,
             ];
         }
 

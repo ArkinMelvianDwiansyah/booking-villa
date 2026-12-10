@@ -102,10 +102,7 @@
     }
 
     html.admin-sidebar-collapsed .admin-sidebar-label {
-        opacity: 0;
-        max-width: 0;
-        margin: 0 !important;
-        pointer-events: none;
+        display: none !important;
     }
 
     html.admin-sidebar-collapsed .admin-sidebar-section-title {
@@ -119,18 +116,28 @@
 
     html.admin-sidebar-collapsed .admin-nav-link {
         justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
+        gap: 0 !important;
+        width: 2.85rem;
+        height: 2.65rem;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0 !important;
     }
 
     html.admin-sidebar-collapsed .admin-sidebar-brand-text {
-        display: none;
+        display: none !important;
     }
 
     html.admin-sidebar-collapsed .admin-sidebar-header {
         justify-content: center;
-        padding-left: 0.75rem;
-        padding-right: 0.75rem;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    html.admin-sidebar-collapsed .admin-sidebar-brand-link {
+        justify-content: center;
+        gap: 0 !important;
+        width: 100%;
     }
 
     html.admin-sidebar-collapsed .admin-sidebar-collapse-btn {

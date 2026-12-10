@@ -267,11 +267,18 @@
                             <span>Sewa Villa (<strong x-text="quote.malam"></strong> malam)</span>
                             <span class="font-semibold text-[#16231D] tabular-nums" x-text="formatRp(quote.subtotal)"></span>
                         </div>
-                        <div class="space-y-1 pl-2.5 border-l-2 border-[#D9C096] max-h-28 overflow-y-auto text-[11px] text-[#6B705C]">
+                        <div class="space-y-1.5 pl-2.5 border-l-2 border-[#D9C096] max-h-32 overflow-y-auto text-[11px] text-[#6B705C] pr-1">
                             <template x-for="n in (quote.nights || [])" :key="n.date">
-                                <div class="flex justify-between">
-                                    <span x-text="formatShortDate(n.date) + (n.is_override ? ' (Override)' : (n.is_weekend ? ' (Weekend)' : ' (Weekday)'))"></span>
-                                    <span class="tabular-nums" x-text="formatRp(n.price)"></span>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="flex items-center gap-1.5">
+                                        <span x-text="formatShortDate(n.date)"></span>
+                                        <span
+                                            :class="n.is_override ? 'bg-amber-100 text-amber-800' : (n.is_weekend ? 'bg-[#FAF2E3] text-[#8A5D28]' : 'bg-[#EFECE4] text-[#5C6B63]')"
+                                            class="px-1.5 py-0.5 rounded text-[9px] font-semibold"
+                                            x-text="n.is_override ? 'Override' : (n.is_weekend ? 'Weekend' : 'Weekday')"
+                                        ></span>
+                                    </span>
+                                    <span class="tabular-nums font-medium text-[#16231D]" x-text="formatRp(n.price)"></span>
                                 </div>
                             </template>
                         </div>
@@ -315,6 +322,15 @@
                         </div>
 
                         <input type="number" name="dp_paid_nominal" x-model.number="dpNominal" @input="dpManualOverride = true" :disabled="!confirmDp" min="1" class="w-full rounded-xl border border-[#E5DEC9] px-3.5 py-2 text-sm font-bold tabular-nums bg-white" placeholder="Otomatis sesuai total DP">
+
+                        <x-admin.bank-select
+                            :accounts="$bankAccounts ?? []"
+                            name="rekening_tujuan"
+                            label="Rekening Tujuan Transfer DP"
+                            :value="old('rekening_tujuan', '')"
+                            disabled-expr="!confirmDp"
+                            :compact="true"
+                        />
 
                         <label class="inline-flex items-center gap-2 text-xs text-[#7A5311] cursor-pointer">
                             <input type="checkbox" name="issue_code" value="1" checked :disabled="!confirmDp" class="rounded border-[#C8A878] text-[#172A22]">

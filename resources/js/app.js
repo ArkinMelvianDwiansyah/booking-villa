@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import 'leaflet/dist/leaflet.css';
+import { registerAdminFileUpload } from './components/admin-file-upload';
 import { registerAdminManualBooking } from './components/admin-manual-booking';
 import { registerAdminSettings } from './components/admin-settings';
 import { registerAdminShell } from './components/admin-shell';
@@ -32,6 +33,7 @@ Alpine.store('toast', {
 
 registerVillaComponents(Alpine);
 registerAdminShell(Alpine);
+registerAdminFileUpload(Alpine);
 registerAdminManualBooking(Alpine);
 registerAdminSettings(Alpine);
 registerAdminVillaForm(Alpine);

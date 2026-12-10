@@ -360,6 +360,7 @@ class ActivityLogFormatter
             'role' => 'Peran',
             'is_active' => 'Aktif',
             'password_reset' => 'Reset Password',
+            'catatan_internal' => 'Isi Catatan',
             default => ucwords(str_replace('_', ' ', $key)),
         };
     }

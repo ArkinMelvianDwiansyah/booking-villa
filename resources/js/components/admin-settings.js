@@ -13,6 +13,9 @@ export function registerAdminSettings(Alpine) {
         darkPreview: config.darkPreview || '',
         lightPreview: config.lightPreview || '',
         faviconPreview: config.faviconPreview || '',
+        darkFileName: '',
+        lightFileName: '',
+        faviconFileName: '',
         resetDark: false,
         resetLight: false,
         resetFavicon: false,
@@ -35,12 +38,15 @@ export function registerAdminSettings(Alpine) {
             const url = URL.createObjectURL(file);
             if (target === 'dark') {
                 this.darkPreview = url;
+                this.darkFileName = file.name;
                 this.resetDark = false;
             } else if (target === 'light') {
                 this.lightPreview = url;
+                this.lightFileName = file.name;
                 this.resetLight = false;
             } else if (target === 'favicon') {
                 this.faviconPreview = url;
+                this.faviconFileName = file.name;
                 this.resetFavicon = false;
             }
         },

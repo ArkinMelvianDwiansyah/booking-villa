@@ -121,6 +121,7 @@ class BookingController extends Controller
             'defaultAdminFee' => (int) Setting::getValue('biaya_admin_default', 25000),
             'dpMode' => (string) Setting::getValue('dp_mode', 'persen'),
             'dpValue' => (int) Setting::getValue('dp_value', 30),
+            'bankAccounts' => $this->configuredBankAccounts(),
             'today' => $today,
         ]);
     }
@@ -142,6 +143,7 @@ class BookingController extends Controller
             'catatan_internal' => ['nullable', 'string', 'max:1000'],
             'confirm_dp' => ['nullable', 'boolean'],
             'dp_paid_nominal' => ['nullable', 'integer', 'min:1'],
+            'rekening_tujuan' => ['nullable', 'string', 'max:150'],
             'issue_code' => ['nullable', 'boolean'],
         ]);
 
@@ -165,6 +167,7 @@ class BookingController extends Controller
                     'catatan_internal' => $data['catatan_internal'] ?? null,
                     'confirm_dp' => $request->boolean('confirm_dp'),
                     'dp_paid_nominal' => $data['dp_paid_nominal'] ?? null,
+                    'rekening_tujuan' => $data['rekening_tujuan'] ?? null,
                     'issue_code' => $request->boolean('issue_code', true),
                 ]
             );
@@ -236,10 +239,43 @@ class BookingController extends Controller
             'canReschedule' => $canReschedule,
             'autoRefundGuest' => $autoRefundGuest,
             'autoRefundHost' => $autoRefundHost,
-            'bankAccounts' => json_decode((string) Setting::getValue('bank_accounts', '[]'), true) ?: [],
+            'bankAccounts' => $this->configuredBankAccounts(),
             'today' => $this->pricing->todayWib()->toDateString(),
             'guestWaUrl' => $this->wa->buildWaUrl($booking->displayGuestWa(), ''),
         ]);
+    }
+
+    /**
+     * Ambil daftar rekening bank aktif dari Pengaturan Situs.
+     *
+     * @return array<int, array{bank:string, number:string, holder:string, label:string}>
+     */
+    private function configuredBankAccounts(): array
+    {
+        $raw = Setting::getValue('bank_accounts', '[]');
+        $items = is_array($raw) ? $raw : (json_decode((string) $raw, true) ?: []);
+
+        $normalized = [];
+        foreach ($items as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $bank = trim((string) ($item['bank'] ?? ''));
+            $number = trim((string) ($item['number'] ?? ''));
+            $holder = trim((string) ($item['holder'] ?? ''));
+            if ($bank === '' && $number === '') {
+                continue;
+            }
+            $label = trim($bank.($number !== '' ? " — {$number}" : '').($holder !== '' ? " (a.n. {$holder})" : ''));
+            $normalized[] = [
+                'bank' => $bank,
+                'number' => $number,
+                'holder' => $holder,
+                'label' => $label,
+            ];
+        }
+
+        return $normalized;
     }
 
     public function waitingPayment(Request $request, Booking $booking): RedirectResponse
@@ -468,13 +504,20 @@ class BookingController extends Controller
     public function updateInternalNote(Request $request, Booking $booking): RedirectResponse
     {
         $data = $request->validate(['catatan_internal' => ['nullable', 'string', 'max:2000']]);
-        $booking->update(['catatan_internal' => $data['catatan_internal'] ?? null]);
+        $oldNote = trim((string) ($booking->catatan_internal ?? ''));
+        $newNote = trim((string) ($data['catatan_internal'] ?? ''));
+
+        $booking->update(['catatan_internal' => $newNote !== '' ? $newNote : null]);
 
         $this->logger->log(
             aksi: 'update_internal_note',
             entitas: 'booking',
             entitasId: $booking->id,
-            after: ['kode_booking' => $booking->kode_booking ?: $booking->draft_token],
+            before: $oldNote !== '' ? ['catatan_internal' => $oldNote] : null,
+            after: [
+                'kode_booking' => $booking->kode_booking ?: $booking->draft_token,
+                'catatan_internal' => $newNote !== '' ? $newNote : '(Dikosongkan)',
+            ],
             actor: $request->user(),
         );
 
